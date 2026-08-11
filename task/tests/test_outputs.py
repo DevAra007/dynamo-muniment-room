@@ -50,7 +50,9 @@ def _normalise(raw: bytes) -> bytes:
 
 
 def _expected_list() -> bytes:
-    return _read_no_follow(f"{TESTS_DATA}/expected_binding_list.csv")
+    # levelled on this side too, so no checkout of this repository can decide
+    # a reward by the line endings it happened to write
+    return _normalise(_read_no_follow(f"{TESTS_DATA}/expected_binding_list.csv"))
 
 
 def _agent_list() -> bytes:
@@ -88,26 +90,26 @@ def test_the_stored_answer_is_recomputed_independently():
     """An independent making-up, written apart from the reference solution and
     working from the test directory's own pristine copies, reproduces both the
     stored binding list and the stored final state of the registry."""
-    assert audit.make_up_the_night() == _expected_list()
+    assert _normalise(audit.make_up_the_night()) == _expected_list()
     assert audit.expected_tree() == _expected_tree()
 
 
 def test_a_list_from_the_calendar_columns_is_refused():
     """Rebuilding the night from the calendar's day, lie and heft columns
     yields a different book, and the verifier refuses it."""
-    assert audit.list_by_the_calendar() != _expected_list()
+    assert _normalise(audit.list_by_the_calendar()) != _expected_list()
 
 
 def test_a_list_from_counting_head_lines_is_refused():
     """Rebuilding the night by counting every head-shaped line, double rules
     ignored, yields a different book, and the verifier refuses it."""
-    assert audit.list_counting_heads() != _expected_list()
+    assert _normalise(audit.list_counting_heads()) != _expected_list()
 
 
 def test_a_list_reading_each_tail_at_face_value_is_refused():
     """Rebuilding the night from each bundle's last leaf rather than its last
     obtaining leaf yields a different book, and the verifier refuses it."""
-    assert audit.list_by_the_tail() != _expected_list()
+    assert _normalise(audit.list_by_the_tail()) != _expected_list()
 
 
 # --------------------------------------------------------------------------- layout
