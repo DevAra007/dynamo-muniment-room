@@ -20,6 +20,11 @@ order, separated by single spaces:
 The lines under a head line are the leaf's matter, and run to the next head
 line or to the end of the bundle.
 
+The office has kept its bundles on more than one machine over the years. A
+line may be ended with a newline alone or with a carriage return before it,
+and a bundle may open with a mark of the encoding it was written in. Neither
+the carriage return nor that mark belongs to the line it stands in.
+
 Matter set out in full from another paper is copied between double rules. A
 double rule is a line of four equals signs and nothing else. Whatever stands
 between double rules is matter set out under the leaf above it; it is not
@@ -27,14 +32,18 @@ leaves of the bundle.
 
 ## What a bundle's leaves settle
 
-The first leaf of a bundle obtains of itself. Every later leaf obtains only
-if it is entered upon the tab of the last leaf that obtains before it.
+The first leaf of a bundle obtains of itself. Every later leaf obtains if,
+and only if, it is entered upon the tab of the last leaf that obtains before
+it.
 
 A bundle is read from its last obtaining leaf. If that leaf is a quietus,
 the bundle lies quiet, and the day on that leaf is the bundle's quiet day.
 If that leaf is a step, the bundle is in hand.
 
 A bundle's heft is the count of its leaves that obtain.
+
+These three — the lie, the quiet day and the heft — a bundle's own leaves
+settle, and no paper of the shelves settles them.
 
 ## The papers of the shelves
 
