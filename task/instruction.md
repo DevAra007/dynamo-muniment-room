@@ -1,17 +1,9 @@
-<!--
-  This file is the PROMPT handed verbatim to the model that will attempt your task.
-  Replace everything in this comment with your task instruction, then delete the comment.
+Tonight is the registry's binding night, and the year's settled matters have to leave the shelves. Everything of the registry lives under `/app/registry`.
 
-  Guidelines:
-  - Write it yourself, as a domain expert. Do NOT generate it with an LLM.
-  - It's a prompt, not a document — no title, no section headers, no excessive Markdown.
-  - Write it the way you'd brief a skilled colleague.
-  - Use absolute paths (e.g. /app/output.txt), never relative paths.
-  - Be explicit about every expected output file and its exact format/schema.
-  - Include everything the agent needs to solve the task — and nothing more (don't
-    hint at or reveal your solution).
-  - Keep it concise (<= 1500 tokens). State the goal and required outputs; skip
-    backstory, roleplay, and filler.
--->
+Start with `/app/registry/binding-customs.md`: the customs name the registry's terms of art, set out what a bundle's own leaves settle, and hold every rule a binding night answers to, together with the layout the finished record must follow.
 
-Replace this file with your task instruction.
+The shelved bundles stand in `/app/registry/shelves`, one plain text file to a matter. The calendar of the shelves is `/app/registry/calendar.csv`. The muniment room, `/app/registry/muniment`, holds the volumes bound on earlier nights and the archived list of the last night at `/app/registry/muniment/last_binding_list.csv`. The same customs governed every night before this one.
+
+Work tonight's binding. Move every bundle the customs bind into its volume under `/app/registry/muniment`, named as the customs name it. Leave every bundle the customs keep in hand standing on the shelf, untouched. Write the night's record to `/app/registry/binding_list.csv`, following the customs' layout to the letter.
+
+Binding moves papers and alters nothing: every bundle must read byte for byte as it read before, wherever it now stands, and nothing else under `/app/registry` may be changed, added or removed.

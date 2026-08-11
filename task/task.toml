@@ -1,8 +1,8 @@
-artifacts = []  # paths the verifier reads from the agent (e.g. ["/app/output.json"]) — must be above the first [section]
+artifacts = ["/app/registry/binding_list.csv"]
 
 [task]
-name = "dynamo/your-task-name"  # required format: org/name (Harbor needs the slash); name part lowercase kebab-case, <=3 words
-description = ""                 # one-line summary of the task
+name = "dynamo/muniment-room"
+description = "Bind a registry's settled bundles into numbered volumes and write the night's binding list"
 
 [metadata]
 # --- Pre-seeded for you when this repo was created — DO NOT EDIT ---
@@ -11,28 +11,42 @@ subcategory = "Batch rename and organization"                   # diversity subc
 # --- Fixed for this dataset — LEAVE AS-IS ---
 model_tested = "Opus-4.8"           # difficulty-benchmarking model (do not change)
 agent_tested = "Terminus-2"        # difficulty-benchmarking agent (do not change)
-# --- You fill these in ---
-# task_objective / artifact_type: pick from .dynamo/diversity-taxonomy.toml (lowercase snake_case).
-task_objective = []                # e.g. ["implement", "debug"]
-artifact_type = []                 # e.g. ["codebase", "configuration_file"]
-expert_time_estimate_hours = 0     # best-case hours for a focused domain expert with the intended insight
-difficulty_explanation = ""        # why this task is hard for agents and humans
-solution_explanation = ""          # high-level approach and key insights
-verification_explanation = ""      # how the tests verify correctness
+task_objective = ["analyze", "transform"]
+artifact_type = ["text_or_log_file", "document_or_report"]
+expert_time_estimate_hours = 4
+difficulty_explanation = """
+In plain terms this is a records office rehousing job: at year end the settled files leave the working shelves for numbered volumes, and the clerk doing it has to trust what each file's own pages say over what the office's index says, because the index was compiled from the files but is not the files. Records managers and archivists do exactly this reconciliation whenever a series is rehoused and given location marks. The data is synthetic and generated deterministically from a fixed seed; no real records are involved.
+
+The agent works a binding night over three hundred bundles: settle each bundle's state from its own leaves, bind the quiet ones into volumes in quiet-day order against a capacity written down nowhere, move and rename every bound file to its shelfmark, and record the night in one list.
+
+The controlling decision is per-bundle, and every cheap reading agrees with every other. The shelf filename, the calendar row and the file's last head line tell one story; the customs' chain of leaves that obtain tells another in 45 of the 300 bundles, where a run of leaves continued from an old office copy sits at the tail and none of it obtains. The calendar's heft column equals a count of head-shaped lines with double-ruled quotations included, so the quick cross-check an agent runs corroborates the wrong reading, and the archived list of the last night is reproduced byte for byte under every enumerated wrong reading, so validating a pipeline against the worked example returns a clean bill either way. Nothing errors and nothing looks degenerate.
+
+The first error changes the shape of the answer, not just its values. Twelve bundles bind that should stay in hand, eight stay that should bind, and because volumes pack to a capacity in quiet-day order, one wrong day, one wrong heft or one wrong admission displaces every shelfmark after it: trusting the calendar gets 154 of 178 rows wrong with the in-hand row wrong as well, and the first divergent row is the 22nd, past any casual hand-check. The rules that remain still bite after the chain is read correctly: counting every leaf for heft, the boundary at the swell (one volume tonight meets it exactly), the order and its tie days, the carried-on numbering, the recovered swell, quotation fences in carriage-return files, and a byte-order mark whose loss costs one leaf of heft and moves every row behind it.
+"""
+solution_explanation = """
+Read each bundle's bytes, strip a byte-order mark if one stands, level line endings, and take head lines outside the double rules only. Walk the obtaining chain: the first leaf obtains of itself, each later leaf only if entered upon the tab of the last leaf obtaining so far; the bundle's state, quiet day and heft all read off that chain. Recover the swell from the archived list as the closing volume's tale plus what its totals row says was to spare. Sort the quiet bundles by quiet day then style, pack forward, opening a fresh volume for the night and again whenever the next bundle would carry the tale past the swell, numbering on from the standing run. Move each bound file to its shelfmark path with plain renames so the bytes never pass through a text layer, leave the in-hand bundles alone, and write the list with its totals and in-hand rows.
+
+The key insight is that nothing written about a bundle settles it. Only the chain its own leaves make does, and everything in the night, including how many files move at all, is downstream of that one reading.
+"""
+verification_explanation = """
+The whole registry is graded, not only the list. Structure is asserted before values: the exact header, exactly one TOTALS row and one IN HAND row closing the list, four cells to every row, then the row set and its order, then exact values. A byte-order mark, carriage-return endings or a trailing-newline difference on the agent's own list are levelled before comparison, so no correct list fails on formatting; every graded value is otherwise an exact integer, day or name. The final state of /app/registry is compared in both directions against an expected manifest: bound bundles standing at their shelfmarks byte for byte, in-hand bundles untouched on their shelves, the standing volumes, archived list, calendar and customs unaltered, nothing missing, nothing added, and no symbolic link anywhere.
+
+The expected answer lives only under tests/, overlaid at verify time. It is held to account rather than taken on trust: a second evaluator, written independently of the reference solution, reads the pristine registry straight out of the shipped tar with its own byte-level parser and token-validating field reader, remakes the whole night, and the first test asserts it reproduces both the stored list and the stored manifest. Three negative controls rebuild the night by the calendar's columns, by counting head-shaped lines with the double rules ignored, and by reading each bundle's tail at face value, and the tests assert each is refused. Checked against attack: an empty or header-only list, a truncated list, reordered or duplicated rows, a single nudged value, an emptied in-hand row, extra summary rows, edits to any paper under the registry, bundles left behind on the shelves, symbolic links in place of files, and an echo of the archived list all fail, while the correct list passes along with carriage-return and byte-order-mark variants of it.
+"""
 
 [verifier]
-timeout_sec = 120.0                # increase based on your test suite's runtime demands
+timeout_sec = 300.0
 # Canonical TB2: the verifier runs in the environment image (no separate tests/Dockerfile).
 # Harbor overlays tests/ at verify time; leave environment_mode unset for this shared model.
 
 [agent]
-timeout_sec = 120.0                # raise for hard tasks — agents may run for many minutes or hours
+timeout_sec = 3600.0
 
 [environment]
-build_timeout_sec = 600.0          # max seconds for the Docker build
-cpus = 1                           # increase for parallel/compute-heavy workloads
-memory_mb = 2048                   # increase for large datasets or in-memory processing
-storage_mb = 10240                 # increase for tasks with large files or build artifacts
-gpus = 0                           # max 1, expect H100
-allow_internet = true              # open internet is available to the agent
-mcp_servers = []                   # optional MCP servers to expose to the agent
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
