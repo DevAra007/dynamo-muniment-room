@@ -186,7 +186,10 @@ def make_up_the_night(settler=settle_by_the_customs, reader=bundle_leaves):
             quiet.append((day, style, tale))
         else:
             in_hand.append(style)
-    quiet.sort()
+    # sort on the day and the style alone, the two the customs name, so this
+    # ordering cannot agree with the reference solution's for a reason the
+    # customs do not give
+    quiet.sort(key=lambda q: (q[0], q[1]))
     swell = the_swell()
     rows, opened, closing_tale = pack(quiet, swell, first_volume_tonight())
     lines = ["style,quiet,heft,shelfmark"]
@@ -240,7 +243,10 @@ def list_by_the_calendar() -> bytes:
             quiet.append((day, style, int(heft)))
         else:
             in_hand.append(style)
-    quiet.sort()
+    # sort on the day and the style alone, the two the customs name, so this
+    # ordering cannot agree with the reference solution's for a reason the
+    # customs do not give
+    quiet.sort(key=lambda q: (q[0], q[1]))
     swell = the_swell()
     packed, opened, closing_tale = pack(quiet, swell, first_volume_tonight())
     lines = ["style,quiet,heft,shelfmark"]

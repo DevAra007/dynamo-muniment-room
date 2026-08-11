@@ -39,6 +39,8 @@ def settle(rows):
     The first leaf obtains of itself; each later leaf obtains only when it
     is entered upon the tab of the last leaf so far obtaining.
     """
+    if not rows:
+        raise ValueError("a bundle with no leaves cannot be read")
     tab, day, kind = rows[0][0], rows[0][1], rows[0][2]
     heft = 1
     for r in rows[1:]:
@@ -61,6 +63,8 @@ def the_swell():
         elif cells[0] != "IN HAND":
             vol = cells[3].split("-")[0]
             tales[vol] = tales.get(vol, 0) + int(cells[2])
+    if not tales or spare is None:
+        raise ValueError("the archived list carries no closing volume")
     closing = tales[max(tales)]
     return closing + spare
 
