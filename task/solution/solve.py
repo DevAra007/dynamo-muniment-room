@@ -9,7 +9,9 @@ import os
 import re
 
 REG = "/app/registry"
-HEAD = re.compile(r"(L\d{3}) (\d{4}-\d{2}-\d{2}) (step|quietus)(?: upon (L\d{3}))?")
+HEAD = re.compile(r"(L\d{3}) (\d{4}-\d{2}-\d{2}) (step|quietus)"
+                  r"(?: upon (L\d{3}))?"
+                  r"(?: in aid of ([a-z]+-[a-z-]+))?")
 
 
 def leaves_of(path):
@@ -34,20 +36,40 @@ def leaves_of(path):
 
 
 def settle(rows):
-    """(quiet-or-last day, kind, heft) from the obtaining chain.
+    """(quiet-or-last day, kind, heft, calls) from the obtaining chain.
 
     The first leaf obtains of itself; each later leaf obtains only when it
-    is entered upon the tab of the last leaf so far obtaining.
+    is entered upon the tab of the last leaf so far obtaining. Only the
+    calls in aid carried by obtaining leaves count.
     """
     if not rows:
         raise ValueError("a bundle with no leaves cannot be read")
     tab, day, kind = rows[0][0], rows[0][1], rows[0][2]
     heft = 1
+    calls = [rows[0][4]] if rows[0][4] else []
     for r in rows[1:]:
         if r[3] == tab:
             tab, day, kind = r[0], r[1], r[2]
             heft += 1
-    return day, kind, heft
+            if r[4]:
+                calls.append(r[4])
+    return day, kind, heft, calls
+
+
+def carry_the_wanting_through(lie, calls):
+    """The styles left in hand once wanting has reached as far as it goes.
+
+    Start from the bundles their own leaves leave in hand, take in whatever
+    those call in aid, then whatever the newly taken in call in aid, and on
+    until a turn takes in nothing new.
+    """
+    held = {style for style, kind in lie.items() if kind != "quietus"}
+    while True:
+        fresh = {c for style in held for c in calls.get(style, ())
+                 if c in lie and c not in held}
+        if not fresh:
+            return held
+        held |= fresh
 
 
 def the_swell():
@@ -73,14 +95,18 @@ def main():
     shelves = os.path.join(REG, "shelves")
     muniment = os.path.join(REG, "muniment")
 
-    quiet, in_hand = [], []
+    read, lie, calls = {}, {}, {}
     for name in sorted(os.listdir(shelves)):
         style = name.split("_", 1)[1][:-4]
-        day, kind, heft = settle(leaves_of(os.path.join(shelves, name)))
-        if kind == "quietus":
-            quiet.append((day, style, heft, name))
-        else:
-            in_hand.append(style)
+        day, kind, heft, called = settle(leaves_of(os.path.join(shelves, name)))
+        read[style] = (day, heft, name)
+        lie[style] = kind
+        calls[style] = called
+
+    held = carry_the_wanting_through(lie, calls)
+    quiet = [(read[s][0], s, read[s][1], read[s][2])
+             for s in read if s not in held]
+    in_hand = sorted(held)
     quiet.sort(key=lambda q: (q[0], q[1]))
 
     swell = the_swell()
@@ -111,7 +137,7 @@ def main():
         for style, day, heft, mark in rows:
             fh.write(f"{style},{day},{heft},{mark}\n")
         fh.write(f"TOTALS,{bound},{bound_tale},{opened},{spare}\n")
-        fh.write("IN HAND," + ";".join(sorted(in_hand)) + "\n")
+        fh.write("IN HAND," + ";".join(in_hand) + "\n")
 
 
 if __name__ == "__main__":

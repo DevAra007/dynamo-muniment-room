@@ -42,10 +42,15 @@ def head_fields(line: bytes):
     """The head fields of a leaf, or None if this line is no head.
 
     Tokens are validated one by one: a tab is `L` and three digits, a day is
-    ten characters shaped 0000-00-00, a kind is one of the two words, and a
-    citing head carries exactly `upon` and one tab more.
+    ten characters shaped 0000-00-00, a kind is one of the two words, a
+    citing head carries exactly `upon` and one tab more, and a head calling
+    another matter in aid closes with `in aid of` and a style.
     """
     parts = line.split(b" ")
+    aid = None
+    if len(parts) >= 4 and parts[-4:-1] == [b"in", b"aid", b"of"]:
+        aid = parts[-1]
+        parts = parts[:-4]
     if len(parts) not in (3, 5):
         return None
     tab, day, kind = parts[0], parts[1], parts[2]
@@ -63,7 +68,7 @@ def head_fields(line: bytes):
         upon = parts[4]
         if not (len(upon) == 4 and upon[:1] == b"L" and upon[1:].isdigit()):
             return None
-    return tab, day, kind, upon
+    return tab, day, kind, upon, aid
 
 
 def bundle_leaves(raw: bytes) -> list:
@@ -104,14 +109,37 @@ def settle_by_the_customs(leaves: list):
     """Walk the obtaining chain; the first leaf obtains of itself."""
     held_tab, day, kind = leaves[0][0], leaves[0][1], leaves[0][2]
     tale = 1
+    calls = [leaves[0][4]] if leaves[0][4] else []
     i = 1
     while i < len(leaves):
-        tab, d, k, upon = leaves[i]
+        tab, d, k, upon, aid = leaves[i]
         if upon is not None and upon == held_tab:
             held_tab, day, kind = tab, d, k
             tale += 1
+            if aid:
+                calls.append(aid)
         i += 1
-    return day.decode(), kind.decode(), tale
+    return day.decode(), kind.decode(), tale, [c.decode() for c in calls]
+
+
+def wanted_through(lie: dict, calls: dict) -> set:
+    """The styles still in hand once wanting has reached as far as it goes.
+
+    Built the other way round from the reference solution: this closes the
+    call graph by walking each in-hand bundle's descendants depth first,
+    rather than by taking rounds over the whole shelf until one adds nothing.
+    """
+    held = set()
+    stack = [s for s, kind in lie.items() if kind != "quietus"]
+    while stack:
+        style = stack.pop()
+        if style in held:
+            continue
+        held.add(style)
+        for call in calls.get(style, ()):
+            if call in lie and call not in held:
+                stack.append(call)
+    return held
 
 
 # --------------------------------------------------------------------------- archive
@@ -178,14 +206,18 @@ def pack(quiet: list, swell: int, volume: int):
     return rows, opened, tale
 
 
-def make_up_the_night(settler=settle_by_the_customs, reader=bundle_leaves):
-    quiet, in_hand = [], []
+def make_up_the_night(settler=settle_by_the_customs, reader=bundle_leaves,
+                      carry_wanting=True):
+    read, lie, calls = {}, {}, {}
     for shelf, style, raw in shelved():
-        day, kind, tale = settler(reader(raw))
-        if kind == "quietus":
-            quiet.append((day, style, tale))
-        else:
-            in_hand.append(style)
+        day, kind, tale, called = settler(reader(raw))
+        read[style] = (day, tale)
+        lie[style] = kind
+        calls[style] = called
+    held = wanted_through(lie, calls) if carry_wanting else {
+        s for s, kind in lie.items() if kind != "quietus"}
+    quiet = [(read[s][0], s, read[s][1]) for s in read if s not in held]
+    in_hand = sorted(held)
     # sort on the day and the style alone, the two the customs name, so this
     # ordering cannot agree with the reference solution's for a reason the
     # customs do not give
@@ -204,18 +236,15 @@ def make_up_the_night(settler=settle_by_the_customs, reader=bundle_leaves):
 def expected_tree() -> dict:
     """The whole registry as it must stand after the night: path -> sha256."""
     members = registry_members()
-    quiet = {}
-    for shelf, style, raw in shelved():
-        day, kind, tale = settle_by_the_customs(bundle_leaves(raw))
-        if kind == "quietus":
-            quiet[style] = shelf
     text = make_up_the_night().decode()
+    bound = {line.split(",")[0] for line in text.splitlines()[1:]
+             if line.split(",")[0] not in ("TOTALS", "IN HAND")}
     final = {}
     for name, raw in members.items():
         if not name.startswith("shelves/"):
             final[name] = raw
     for shelf, style, raw in shelved():
-        if style not in quiet:
+        if style not in bound:
             final[f"shelves/{shelf}"] = raw
     by_style = {style: raw for _, style, raw in shelved()}
     for line in text.splitlines()[1:]:
@@ -261,14 +290,15 @@ def list_by_the_calendar() -> bytes:
 def settle_counting_heads(leaves: list):
     """Every head-shaped line a leaf, the last one the state."""
     day, kind = leaves[-1][1], leaves[-1][2]
-    return day.decode(), kind.decode(), len(leaves)
+    calls = [lf[4].decode() for lf in leaves if lf[4]]
+    return day.decode(), kind.decode(), len(leaves), calls
 
 
 def settle_by_the_tail(leaves: list):
     """The customs' chain for the tale, but the file's tail for the state."""
-    _, _, tale = settle_by_the_customs(leaves)
+    _, _, tale, calls = settle_by_the_customs(leaves)
     day, kind = leaves[-1][1], leaves[-1][2]
-    return day.decode(), kind.decode(), tale
+    return day.decode(), kind.decode(), tale, calls
 
 
 def list_counting_heads() -> bytes:
@@ -277,3 +307,9 @@ def list_counting_heads() -> bytes:
 
 def list_by_the_tail() -> bytes:
     return make_up_the_night(settler=settle_by_the_tail)
+
+
+def list_without_carrying_the_wanting() -> bytes:
+    """The night with each bundle taken on its own leaves alone, so a matter
+    another still leans on is bound away regardless."""
+    return make_up_the_night(carry_wanting=False)

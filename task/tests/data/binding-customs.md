@@ -15,7 +15,9 @@ order, separated by single spaces:
 - the day: year, month and day in figures, joined with hyphens;
 - the kind: `step` or `quietus`. A step carries a matter onward; a quietus
   discharges it;
-- for every leaf after the bundle's first: the word `upon` and a tab.
+- for every leaf after the bundle's first: the word `upon` and a tab;
+- for a leaf that calls another matter in aid: the words `in aid of` and that
+  matter's style.
 
 The lines under a head line are the leaf's matter, and run to the next head
 line or to the end of the bundle.
@@ -44,6 +46,25 @@ A bundle's heft is the count of its leaves that obtain.
 
 These three — the lie, the quiet day and the heft — a bundle's own leaves
 settle, and no paper of the shelves settles them.
+
+## What a matter still wanted comes to
+
+The office does not part with papers another matter is leaning on. A leaf
+that obtains may call another matter in aid; a call carried by a leaf that
+does not obtain calls nothing.
+
+A bundle any bundle in hand calls in aid is wanted, and a wanted bundle is
+in hand as well, whatever its own leaves settle. Being in hand, it wants in
+its turn whatever it calls in aid.
+
+Wanting is carried through until it reaches no further. Begin with the
+bundles their own leaves leave in hand. Take in every bundle those call in
+aid; then every bundle the newly taken in call in aid; and so on, until a
+turn takes in nothing new. Every bundle not taken in by then lies quiet and
+is bound.
+
+A bundle's quiet day and its heft stand as its leaves settled them, whether
+it is bound or wanted.
 
 ## The papers of the shelves
 

@@ -112,6 +112,13 @@ def test_a_list_reading_each_tail_at_face_value_is_refused():
     assert _normalise(audit.list_by_the_tail()) != _expected_list()
 
 
+def test_a_list_that_never_carries_the_wanting_through_is_refused():
+    """Rebuilding the night with each bundle taken on its own leaves alone,
+    so a matter another still leans on is bound away regardless, yields a
+    different book, and the verifier refuses it."""
+    assert _normalise(audit.list_without_carrying_the_wanting()) != _expected_list()
+
+
 # --------------------------------------------------------------------------- layout
 def test_the_binding_list_stands_at_its_place():
     """/app/registry/binding_list.csv exists, is a regular file and decodes
