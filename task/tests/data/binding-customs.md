@@ -22,10 +22,8 @@ order, separated by single spaces:
 The lines under a head line are the leaf's matter, and run to the next head
 line or to the end of the bundle.
 
-The office has kept its bundles on more than one machine over the years. A
-line may be ended with a newline alone or with a carriage return before it,
-and a bundle may open with a mark of the encoding it was written in. Neither
-the carriage return nor that mark belongs to the line it stands in.
+The office has kept its bundles on more than one machine over the years, and
+not every machine wrote a bundle down the same way.
 
 Matter set out in full from another paper is copied between double rules. A
 double rule is a line of four equals signs and nothing else. Whatever stands
@@ -44,9 +42,6 @@ If that leaf is a step, the bundle is in hand.
 
 A bundle's heft is the count of its leaves that obtain.
 
-These three — the lie, the quiet day and the heft — a bundle's own leaves
-settle, and no paper of the shelves settles them.
-
 ## What a matter still wanted comes to
 
 The office does not part with papers another matter is leaning on. A leaf
@@ -57,11 +52,8 @@ A bundle any bundle in hand calls in aid is wanted, and a wanted bundle is
 in hand as well, whatever its own leaves settle. Being in hand, it wants in
 its turn whatever it calls in aid.
 
-Wanting is carried through until it reaches no further. Begin with the
-bundles their own leaves leave in hand. Take in every bundle those call in
-aid; then every bundle the newly taken in call in aid; and so on, until a
-turn takes in nothing new. Every bundle not taken in by then lies quiet and
-is bound.
+Wanting is carried through until it reaches no further. A bundle no wanting
+reaches lies quiet and is bound.
 
 A bundle's quiet day and its heft stand as its leaves settled them, whether
 it is bound or wanted.
